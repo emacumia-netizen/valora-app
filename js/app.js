@@ -49,7 +49,7 @@ function applyTheme(theme) {
   const safeTheme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', safeTheme);
   const meta = document.getElementById('theme-color-meta');
-  if (meta) meta.setAttribute('content', safeTheme === 'dark' ? '#0B1120' : '#F4F6F9');
+  if (meta) meta.setAttribute('content', safeTheme === 'dark' ? '#000000' : '#FAFAFA');
   const darkToggle = document.getElementById('toggle-dark-mode');
   if (darkToggle) darkToggle.checked = safeTheme === 'dark';
 }

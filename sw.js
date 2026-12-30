@@ -1,4 +1,4 @@
-const CACHE_NAME = 'valora-cache-v1';
+const CACHE_NAME = 'valora-cache-v2';
 const APP_SHELL = [
   './',
   './index.html',

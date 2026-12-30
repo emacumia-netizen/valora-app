@@ -30,9 +30,9 @@ export function updateDonutChart({ card, cash, currency, hideBalances, activeSli
   const cardPct = total > 0 ? Math.round(cardRatio * 1000) / 10 : 0;
   const cashPct = total > 0 ? Math.round((100 - cardPct) * 10) / 10 : 0;
 
-  // Symmetrical gap between rounded linecaps (stroke-width 18 -> 9px per cap -> 26px center-to-center gives crisp 8px gap)
+  // Symmetrical gap between rounded linecaps (stroke-width 12 -> 6px per cap -> 20px gives crisp 8px gap)
   const hasBoth = safeCard > 0 && safeCash > 0;
-  const gap = hasBoth ? 26 : 0;
+  const gap = hasBoth ? 20 : 0;
 
   const cardLen = safeCard > 0 ? Math.max(4, cardRatio * CIRCUMFERENCE - gap) : 0;
   const cashLen = safeCash > 0 ? Math.max(4, cashRatio * CIRCUMFERENCE - gap) : 0;
