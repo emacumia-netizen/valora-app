@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F6F9" id="theme-color-meta" />
+  <meta name="description" content="Valora — Gestisci carte, contanti, obiettivi di risparmio e trova negozi vicini con lo scanner intelligente." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Valora" />
+  <title>Valora — Soldi &amp; Risparmio</title>
+
+  <!-- Icons & PWA Manifest -->
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <!-- Apply saved theme before first paint to prevent flash -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('valora_state_v1');
+        var theme = 'light';
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && parsed.settings.theme) {
+            theme = parsed.settings.theme;
+          }
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('theme-color-meta');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0B1120' : '#F4F6F9');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== VIEW: HOME ==================== -->
+    <main id="view-home" class="view view--active" aria-label="Home">
+      <header class="top-header">
+        <div class="greeting-block">
+          <p class="date-label" id="home-date"></p>
+          <h1 class="greeting-title" id="home-greeting">Buonasera, Utente</h1>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="btn-toggle-privacy" type="button" aria-label="Nascondi o mostra saldi" title="Nascondi / mostra importi">
+            <svg class="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg class="icon-eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+              <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+              <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+              <line x1="2" y1="2" x2="22" y2="22"/>
+            </svg>
+          </button>
+          <button class="avatar-btn" id="btn-avatar-settings" type="button" aria-label="Profilo e impostazioni" title="Modifica nome e impostazioni">
+            <span id="avatar-initial">U</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Hero Balance Donut Card -->
+      <section class="card balance-card" aria-label="Riepilogo patrimonio">
+        <div class="donut-wrapper">
+          <svg class="donut-svg" viewBox="0 0 220 220" role="img" aria-label="Grafico a ruota di carte e contanti">
+            <defs>
+              <linearGradient id="grad-card" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#34D399"/>
+                <stop offset="100%" stop-color="#059669"/>
+              </linearGradient>
+              <linearGradient id="grad-cash" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FBBF24"/>
+                <stop offset="100%" stop-color="#D97706"/>
+              </linearGradient>
+            </defs>
+            <circle class="donut-track" cx="110" cy="110" r="84" />
+            <circle id="donut-arc-card" class="donut-arc donut-arc--card" cx="110" cy="110" r="84" />
+            <circle id="donut-arc-cash" class="donut-arc donut-arc--cash" cx="110" cy="110" r="84" />
+          </svg>
+          <div class="donut-center" id="donut-center">
+            <span class="donut-label" id="donut-center-label">PATRIMONIO TOTALE</span>
+            <strong class="donut-amount money-value" id="donut-total">€ 0,00</strong>
+            <span class="donut-sub" id="donut-sub">Carte + Contanti</span>
+          </div>
+        </div>
+
+        <!-- Split Cards: Carte vs Contanti -->
+        <div class="split-grid">
+          <button class="split-item split-item--card" id="split-btn-card" type="button">
+            <div class="split-item-head">
+              <span class="dot dot--card"></span>
+              <span class="split-name">Carte</span>
+              <span class="split-pct" id="pct-card">0%</span>
+            </div>
+            <div class="split-amount money-value" id="amount-card">€ 0,00</div>
+          </button>
+
+          <button class="split-item split-item--cash" id="split-btn-cash" type="button">
+            <div class="split-item-head">
+              <span class="dot dot--cash"></span>
+              <span class="split-name">Contanti</span>
+              <span class="split-pct" id="pct-cash">0%</span>
+            </div>
+            <div class="split-amount money-value" id="amount-cash">€ 0,00</div>
+          </button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <button class="btn btn--income" id="btn-open-income" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Entrata</span>
+          </button>
+          <button class="btn btn--expense" id="btn-open-expense" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Spesa</span>
+          </button>
+          <button class="btn btn--secondary" id="btn-open-balances" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span>Saldi</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Monthly Savings Progress -->
+      <section class="card savings-summary-card" aria-label="Risparmio mensile">
+        <div class="section-row">
+          <div>
+            <h2 class="section-title">Risparmio del mese</h2>
+            <p class="section-sub" id="monthly-savings-sub">Obiettivo mensile: € 300,00</p>
+          </div>
+          <span class="badge badge--emerald" id="monthly-savings-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="monthly-savings-bar" style="width: 0%"></div>
+        </div>
+        <div class="savings-stats-row">
+          <div class="mini-stat">
+            <span class="mini-stat-label">Entrate mese</span>
+            <strong class="mini-stat-value text-income money-value" id="stat-month-in">+€ 0,00</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Spese mese</span>
+            <strong class="mini-stat-value text-expense money-value" id="stat-month-out">-€ 0,00</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Bilancio netto</span>
+            <strong class="mini-stat-value money-value" id="stat-month-net">€ 0,00</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Savings Goals -->
+      <section class="section-block" aria-label="Obiettivi di risparmio">
+        <div class="section-header">
+          <h2 class="section-title">Obiettivi di risparmio</h2>
+          <button class="text-btn" id="btn-open-new-goal" type="button">+ Nuovo</button>
+        </div>
+        <div id="goals-list" class="goals-list"></div>
+      </section>
+
+      <!-- Recent Transactions -->
+      <section class="section-block" aria-label="Movimenti recenti">
+        <div class="section-header">
+          <h2 class="section-title">Movimenti recenti</h2>
+          <div class="filter-pills" role="tablist" aria-label="Filtra movimenti">
+            <button class="pill pill--active" data-filter="all" type="button">Tutti</button>
+            <button class="pill" data-filter="card" type="button">Carte</button>
+            <button class="pill" data-filter="cash" type="button">Contanti</button>
+          </div>
+        </div>
+        <div id="transactions-list" class="transactions-list card"></div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW: SCANNER ==================== -->
+    <main id="view-scanner" class="view" aria-label="Scanner oggetti">
+      <header class="top-header">
+        <div class="greeting-block">
+          <p class="date-label">RICERCA INTELLIGENTE</p>
+          <h1 class="greeting-title">Scanner &amp; Negozi</h1>
+        </div>
+        <button class="location-pill" id="btn-request-gps" type="button" title="Aggiorna posizione GPS">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span id="location-label">Attiva GPS</span>
+        </button>
+      </header>
+
+      <!-- Manual City Fallback Row -->
+      <div class="city-bar card hidden" id="city-bar">
+        <form id="city-form" class="city-form">
+          <input type="text" id="input-city" class="input" placeholder="Inserisci città (es. Milano, Roma, Palermo...)" autocomplete="address-level2" />
+          <button type="submit" class="btn btn--primary btn--sm">Imposta</button>
+        </form>
+      </div>
+
+      <!-- Camera / AI Scanner Card -->
+      <section class="card scanner-card" aria-label="Fotocamera scanner">
+        <div class="viewfinder" id="scanner-viewfinder">
+          <video id="camera-video" class="camera-media hidden" autoplay playsinline muted></video>
+          <img id="preview-image" class="camera-media hidden" alt="Anteprima oggetto scansionato" />
+          <canvas id="overlay-canvas" class="overlay-canvas hidden"></canvas>
+
+          <div class="viewfinder-placeholder" id="viewfinder-placeholder">
+            <div class="scanner-icon-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                <circle cx="12" cy="12" r="3.5"/>
+              </svg>
+            </div>
+            <h3>Inquadra o carica un oggetto</h3>
+            <p>L'AI riconosce l'oggetto direttamente sul dispositivo e trova i negozi reali vicini a te dove acquistarlo.</p>
+          </div>
+
+          <div class="scan-frame" aria-hidden="true">
+            <span class="corner tl"></span>
+            <span class="corner tr"></span>
+            <span class="corner bl"></span>
+            <span class="corner br"></span>
+            <div class="scan-laser hidden" id="scan-laser"></div>
+          </div>
+
+          <div class="scanner-status-pill hidden" id="scanner-status-pill">
+            <span class="spinner-dot"></span>
+            <span id="scanner-status-text">Analisi in corso...</span>
+          </div>
+        </div>
+
+        <div class="scanner-controls">
+          <button class="btn btn--primary" id="btn-start-camera" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span id="btn-start-camera-label">Avvia fotocamera</span>
+          </button>
+
+          <button class="btn btn--emerald hidden" id="btn-capture-scan" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Scansiona ora</span>
+          </button>
+
+          <label class="btn btn--secondary upload-btn" for="input-photo-file">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Carica foto</span>
+            <input type="file" id="input-photo-file" accept="image/*" capture="environment" class="sr-only" />
+          </label>
+        </div>
+
+        <!-- Manual Search Fallback -->
+        <form id="manual-scan-form" class="manual-search-form">
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="input-manual-item" class="input input--search" placeholder="Cerca oggetto (es. cuffie, libro...)" />
+          </div>
+          <button type="submit" class="btn btn--secondary btn--sm">Trova</button>
+        </form>
+
+        <div class="quick-chips" aria-label="Esempi rapidi">
+          <button class="chip" type="button" data-quick-item="Smartphone">Smartphone</button>
+          <button class="chip" type="button" data-quick-item="Scarpe">Scarpe</button>
+          <button class="chip" type="button" data-quick-item="Libro">Libro</button>
+          <button class="chip" type="button" data-quick-item="Zaino">Zaino</button>
+          <button class="chip" type="button" data-quick-item="Bicicletta">Bicicletta</button>
+          <button class="chip" type="button" data-quick-item="Bottiglia">Bottiglia</button>
+        </div>
+      </section>
+
+      <!-- Detected Object Result -->
+      <section class="card result-card hidden" id="scan-result-card" aria-label="Risultato scansione">
+        <div class="result-head">
+          <div>
+            <span class="badge badge--emerald" id="result-confidence">Rilevato</span>
+            <h2 class="result-title" id="result-item-name">Smartphone</h2>
+            <p class="section-sub" id="result-category-label">Categoria: Elettronica e telefonia</p>
+          </div>
+          <button class="btn btn--secondary btn--sm" id="btn-save-as-goal" type="button" title="Aggiungi agli obiettivi di risparmio">
+            + Risparmia
+          </button>
+        </div>
+
+        <div class="result-actions-row">
+          <a class="btn btn--primary btn--sm" id="link-google-maps-search" href="#" target="_blank" rel="noopener noreferrer">
+            Apri su Google Maps
+          </a>
+          <a class="btn btn--secondary btn--sm" id="link-google-shopping" href="#" target="_blank" rel="noopener noreferrer">
+            Confronta prezzi
+          </a>
+        </div>
+      </section>
+
+      <!-- Nearby Stores List -->
+      <section class="section-block hidden" id="stores-section" aria-label="Negozi vicini">
+        <div class="section-header">
+          <h2 class="section-title" id="stores-section-title">Negozi vicini a te</h2>
+          <button class="text-btn" id="btn-toggle-city-bar" type="button">Cambia zona</button>
+        </div>
+        <div id="stores-list" class="stores-list"></div>
+      </section>
+
+      <!-- Recent Scans -->
+      <section class="section-block" id="scan-history-section" aria-label="Scansioni recenti">
+        <div class="section-header">
+          <h2 class="section-title">Scansioni recenti</h2>
+          <button class="text-btn hidden" id="btn-clear-scans" type="button">Pulisci</button>
+        </div>
+        <div id="scan-history-list" class="scan-history-list"></div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW: ALTRO (IMPOSTAZIONI) ==================== -->
+    <main id="view-more" class="view" aria-label="Altro e Impostazioni">
+      <header class="top-header">
+        <div class="greeting-block">
+          <p class="date-label">PREFERENZE</p>
+          <h1 class="greeting-title">Altro &amp; Impostazioni</h1>
+        </div>
+      </header>
+
+      <!-- Profile & Appearance -->
+      <section class="card settings-group" aria-label="Profilo e aspetto">
+        <h2 class="settings-group-title">Profilo e Aspetto</h2>
+
+        <div class="setting-field">
+          <label class="field-label" for="setting-username">Nome visualizzato in Home</label>
+          <div class="inline-field">
+            <input type="text" id="setting-username" class="input" placeholder="Il tuo nome (es. Emanuele)" maxlength="32" />
+            <button type="button" class="btn btn--primary btn--sm" id="btn-save-username">Salva</button>
+          </div>
+          <p class="field-hint">Appare nel saluto dinamico (Buongiorno / Buonasera) in cima alla Home.</p>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Dark Mode</strong>
+            <span>Tema scuro rilassante per gli occhi</span>
+          </div>
+          <label class="switch" aria-label="Attiva Dark Mode">
+            <input type="checkbox" id="toggle-dark-mode" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <strong>Modalità privacy</strong>
+            <span>Nasconde gli importi nella schermata Home</span>
+          </div>
+          <label class="switch" aria-label="Attiva modalità privacy">
+            <input type="checkbox" id="toggle-privacy-setting" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Balances & Wallet Settings -->
+      <section class="card settings-group" aria-label="Portafoglio e saldi">
+        <h2 class="settings-group-title">Portafoglio e Saldi</h2>
+        <p class="field-hint" style="margin-top: -4px; margin-bottom: 12px;">
+          Puoi aggiornare i tuoi soldi manualmente qui in qualsiasi momento, oppure usare <strong>+ Entrata / - Spesa</strong> dalla Home.
+        </p>
+
+        <form id="settings-wallet-form" class="wallet-form">
+          <div class="form-grid-2">
+            <div class="setting-field">
+              <label class="field-label" for="setting-card-balance">Soldi nelle Carte</label>
+              <input type="number" step="0.01" min="0" id="setting-card-balance" class="input money-input" placeholder="0.00" />
+            </div>
+            <div class="setting-field">
+              <label class="field-label" for="setting-cash-balance">Soldi Contanti (Cartacei)</label>
+              <input type="number" step="0.01" min="0" id="setting-cash-balance" class="input money-input" placeholder="0.00" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="setting-field">
+              <label class="field-label" for="setting-monthly-goal">Obiettivo risparmio / mese</label>
+              <input type="number" step="10" min="0" id="setting-monthly-goal" class="input money-input" placeholder="300" />
+            </div>
+            <div class="setting-field">
+              <label class="field-label" for="setting-currency">Valuta</label>
+              <select id="setting-currency" class="input">
+                <option value="EUR">Euro (€)</option>
+                <option value="USD">Dollaro ($)</option>
+                <option value="GBP">Sterlina (£)</option>
+                <option value="CHF">Franco (CHF)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--full">Aggiorna portafoglio</button>
+        </form>
+      </section>
+
+      <!-- Install PWA Card -->
+      <section class="card settings-group" aria-label="Installa Web App">
+        <div class="pwa-install-row">
+          <img src="./icons/icon.svg" alt="Icona Valora" class="pwa-preview-icon" width="52" height="52" />
+          <div class="setting-info">
+            <strong>Installa Valora sul telefono</strong>
+            <span id="pwa-install-desc">Aggiungi alla schermata Home come app nativa con la sua icona.</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn--secondary btn--full" id="btn-install-pwa">
+          Installa Web App
+        </button>
+      </section>
+
+      <!-- Data Management -->
+      <section class="card settings-group" aria-label="Gestione dati">
+        <h2 class="settings-group-title">Gestione Dati</h2>
+        <div class="data-actions-grid">
+          <button type="button" class="btn btn--secondary" id="btn-export-data">Esporta JSON</button>
+          <label class="btn btn--secondary upload-btn" for="input-import-json">
+            <span>Importa JSON</span>
+            <input type="file" id="input-import-json" accept="application/json" class="sr-only" />
+          </label>
+          <button type="button" class="btn btn--secondary" id="btn-load-demo">Dati di esempio</button>
+          <button type="button" class="btn btn--danger-outline" id="btn-reset-data">Azzera tutto</button>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <p><strong>Valora</strong> v1.0 · Web App Finanza &amp; Risparmio</p>
+        <p>I tuoi saldi restano salvati solo sul tuo dispositivo (LocalStorage).</p>
+      </footer>
+    </main>
+
+    <!-- ==================== BOTTOM NAVIGATION (3 TASTI) ==================== -->
+    <nav class="bottom-nav" aria-label="Navigazione principale">
+      <button class="nav-btn nav-btn--active" data-view="home" type="button" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5 12 3l9 7.5"/>
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6.5h3V21H18a1 1 0 0 0 1-1V9.5"/>
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button class="nav-btn" data-view="scanner" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+          <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <line x1="7" y1="12" x2="17" y2="12"/>
+        </svg>
+        <span>Scanner</span>
+      </button>
+
+      <button class="nav-btn" data-view="more" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="18" x2="20" y2="18"/>
+          <circle cx="9" cy="6" r="2" fill="currentColor"/>
+          <circle cx="15" cy="12" r="2" fill="currentColor"/>
+          <circle cx="10" cy="18" r="2" fill="currentColor"/>
+        </svg>
+        <span>Altro</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS / BOTTOM SHEETS ==================== -->
+  <div class="modal-backdrop hidden" id="modal-backdrop" aria-hidden="true"></div>
+
+  <!-- Modal: Add Transaction -->
+  <div class="modal hidden" id="modal-transaction" role="dialog" aria-modal="true" aria-labelledby="modal-tx-title">
+    <div class="modal-header">
+      <h2 id="modal-tx-title">Nuovo movimento</h2>
+      <button class="icon-btn" data-close-modal type="button" aria-label="Chiudi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="form-transaction" class="modal-body">
+      <div class="segmented" role="radiogroup" aria-label="Tipo movimento">
+        <button type="button" class="seg-btn seg-btn--active" data-tx-type="income">Entrata (+)</button>
+        <button type="button" class="seg-btn" data-tx-type="expense">Spesa (-)</button>
+      </div>
+
+      <div class="setting-field">
+        <label class="field-label" for="tx-amount">Importo</label>
+        <input type="number" step="0.01" min="0.01" id="tx-amount" class="input input--lg money-input" placeholder="0,00" required />
+      </div>
+
+      <div class="setting-field">
+        <label class="field-label">Metodo</label>
+        <div class="segmented" role="radiogroup" aria-label="Metodo pagamento">
+          <button type="button" class="seg-btn seg-btn--active" data-tx-method="card">Carte</button>
+          <button type="button" class="seg-btn" data-tx-method="cash">Contanti</button>
+        </div>
+      </div>
+
+      <div class="setting-field">
+        <label class="field-label" for="tx-category">Categoria</label>
+        <select id="tx-category" class="input">
+          <option value="Stipendio / Paghetta">Stipendio / Paghetta</option>
+          <option value="Risparmio">Risparmio</option>
+          <option value="Spesa alimentare">Spesa alimentare</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Trasporti">Trasporti</option>
+          <option value="Casa & Bollette">Casa &amp; Bollette</option>
+          <option value="Tempo libero">Tempo libero</option>
+          <option value="Altro">Altro</option>
+        </select>
+      </div>
+
+      <div class="setting-field">
+        <label class="field-label" for="tx-note">Descrizione (opzionale)</label>
+        <input type="text" id="tx-note" class="input" placeholder="es. Rimborso, Cena, Regalo..." maxlength="60" />
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--full">Salva movimento</button>
+    </form>
+  </div>
+
+  <!-- Modal: Quick Update Balances -->
+  <div class="modal hidden" id="modal-balances" role="dialog" aria-modal="true" aria-labelledby="modal-bal-title">
+    <div class="modal-header">
+      <h2 id="modal-bal-title">Aggiorna i tuoi saldi</h2>
+      <button class="icon-btn" data-close-modal type="button" aria-label="Chiudi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="form-quick-balances" class="modal-body">
+      <p class="field-hint">Imposta direttamente quanti soldi hai sulle carte e quanti in contanti cartacei.</p>
+      <div class="setting-field">
+        <label class="field-label" for="quick-card-balance">Soldi nelle Carte</label>
+        <input type="number" step="0.01" min="0" id="quick-card-balance" class="input input--lg money-input" required />
+      </div>
+      <div class="setting-field">
+        <label class="field-label" for="quick-cash-balance">Soldi Contanti (Cartacei)</label>
+        <input type="number" step="0.01" min="0" id="quick-cash-balance" class="input input--lg money-input" required />
+      </div>
+      <button type="submit" class="btn btn--primary btn--full">Salva saldi</button>
+    </form>
+  </div>
+
+  <!-- Modal: New Savings Goal -->
+  <div class="modal hidden" id="modal-goal" role="dialog" aria-modal="true" aria-labelledby="modal-goal-title">
+    <div class="modal-header">
+      <h2 id="modal-goal-title">Nuovo obiettivo di risparmio</h2>
+      <button class="icon-btn" data-close-modal type="button" aria-label="Chiudi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="form-goal" class="modal-body">
+      <div class="setting-field">
+        <label class="field-label" for="goal-name">Nome obiettivo</label>
+        <input type="text" id="goal-name" class="input" placeholder="es. Nuovo iPhone, Vacanza estiva..." maxlength="40" required />
+      </div>
+      <div class="form-grid-2">
+        <div class="setting-field">
+          <label class="field-label" for="goal-target">Importo obiettivo</label>
+          <input type="number" step="1" min="1" id="goal-target" class="input money-input" placeholder="500" required />
+        </div>
+        <div class="setting-field">
+          <label class="field-label" for="goal-current">Già risparmiati</label>
+          <input type="number" step="1" min="0" id="goal-current" class="input money-input" placeholder="0" value="0" />
+        </div>
+      </div>
+      <button type="submit" class="btn btn--primary btn--full">Crea obiettivo</button>
+    </form>
+  </div>
+
+  <!-- Modal: Add money to Goal -->
+  <div class="modal hidden" id="modal-goal-fund" role="dialog" aria-modal="true" aria-labelledby="modal-goal-fund-title">
+    <div class="modal-header">
+      <h2 id="modal-goal-fund-title">Aggiungi al risparmio</h2>
+      <button class="icon-btn" data-close-modal type="button" aria-label="Chiudi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="form-goal-fund" class="modal-body">
+      <input type="hidden" id="fund-goal-id" />
+      <p class="field-hint" id="fund-goal-subtitle">Quanto vuoi accantonare?</p>
+      <div class="setting-field">
+        <label class="field-label" for="fund-amount">Importo da aggiungere</label>
+        <input type="number" step="0.01" min="0.01" id="fund-amount" class="input input--lg money-input" placeholder="50" required />
+      </div>
+      <div class="quick-chips">
+        <button type="button" class="chip" data-fund-preset="10">+10</button>
+        <button type="button" class="chip" data-fund-preset="25">+25</button>
+        <button type="button" class="chip" data-fund-preset="50">+50</button>
+        <button type="button" class="chip" data-fund-preset="100">+100</button>
+      </div>
+      <button type="submit" class="btn btn--emerald btn--full">Conferma accantonamento</button>
+    </form>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
