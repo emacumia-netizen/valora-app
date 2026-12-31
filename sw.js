@@ -1,4 +1,4 @@
-const CACHE_NAME = 'valora-cache-v4';
+const CACHE_NAME = 'valora-cache-v5';
 const APP_SHELL = [
   './',
   './index.html',
@@ -33,11 +33,13 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
-  // Network-first with offline cache fallback so deploys update immediately
+  const isSameOrigin = new URL(request.url).origin === self.location.origin;
+
+  // Network-first bypassing HTTP cache for fresh same-origin deploys, with offline fallback
   event.respondWith(
-    fetch(request)
+    fetch(isSameOrigin ? new Request(request, { cache: 'no-cache' }) : request)
       .then((response) => {
-        if (response && response.status === 200 && new URL(request.url).origin === self.location.origin) {
+        if (response && response.status === 200 && isSameOrigin) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
         }

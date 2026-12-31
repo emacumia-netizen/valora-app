@@ -1991,3 +1991,174 @@ select.input {
   flex-direction: column;
   gap: 5px;
 }
+
+/* ============================================================
+   LAUNCH SPLASH ANIMATION (VALORA LOGO)
+   ============================================================ */
+.app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--bg-page);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-splash--exit {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.splash-logo-wrap {
+  animation: splashLogoIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.splash-box {
+  fill: #000000;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 2;
+}
+
+.splash-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.10);
+  stroke-width: 6;
+}
+
+.splash-ring-card {
+  fill: none;
+  stroke: #22C55E;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 146 227;
+  stroke-dashoffset: 146;
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+  animation: splashDrawCard 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+}
+
+.splash-ring-cash {
+  fill: none;
+  stroke: #F59E0B;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 52 227;
+  stroke-dashoffset: 52;
+  transform: rotate(155deg);
+  transform-origin: 60px 60px;
+  animation: splashDrawCash 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+}
+
+.splash-v {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 72;
+  stroke-dashoffset: 72;
+  animation: splashDrawV 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+}
+
+.splash-wordmark {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  padding-left: 0.26em;
+  color: var(--text-primary);
+  opacity: 0;
+  transform: translateY(6px);
+  animation: splashBrandIn 0.5s ease 0.25s forwards;
+}
+
+.splash-bar {
+  width: 96px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--donut-track);
+  overflow: hidden;
+}
+
+.splash-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: var(--color-card);
+  animation: splashProgress 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+}
+
+@keyframes splashLogoIn {
+  from { opacity: 0; transform: scale(0.84); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes splashDrawCard {
+  to { stroke-dashoffset: -4; }
+}
+
+@keyframes splashDrawCash {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes splashDrawV {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes splashBrandIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes splashProgress {
+  to { width: 100%; }
+}
+
+/* Prominent Aspetto & UI Card in Altro */
+.settings-group--featured {
+  border-color: var(--border-strong);
+}
+
+.settings-featured-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ui-option-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ui-option-head strong {
+  margin-top: 0;
+}
+
+.ui-active-pill {
+  display: none;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--accent-primary);
+  color: var(--accent-primary-text) !important;
+  margin-top: 0 !important;
+}
+
+.ui-option--active .ui-active-pill {
+  display: inline-flex;
+}

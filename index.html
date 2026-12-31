@@ -60,6 +60,35 @@
   </script>
 </head>
 <body>
+  <!-- ==================== LAUNCH SPLASH ANIMATION ==================== -->
+  <div id="app-splash" class="app-splash" aria-hidden="true">
+    <div class="splash-inner">
+      <div class="splash-logo-wrap">
+        <svg class="splash-logo" viewBox="0 0 120 120" width="84" height="84">
+          <rect x="2" y="2" width="116" height="116" rx="28" class="splash-box"/>
+          <circle cx="60" cy="60" r="36" class="splash-ring-track"/>
+          <circle cx="60" cy="60" r="36" class="splash-ring-card"/>
+          <circle cx="60" cy="60" r="36" class="splash-ring-cash"/>
+          <path d="M46 46 L60 76 L74 46" class="splash-v"/>
+        </svg>
+      </div>
+      <div class="splash-wordmark">VALORA</div>
+      <div class="splash-bar"><span class="splash-bar-fill"></span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById('app-splash');
+      if (!splash) return;
+      setTimeout(function () {
+        splash.classList.add('app-splash--exit');
+        setTimeout(function () {
+          splash.classList.add('hidden');
+        }, 380);
+      }, 1150);
+    })();
+  </script>
+
   <div class="app-shell">
     <!-- ==================== VIEW: HOME ==================== -->
     <main id="view-home" class="view view--active" aria-label="Home">
@@ -446,21 +475,15 @@
         </div>
       </header>
 
-      <!-- Profile & Appearance -->
-      <section class="card settings-group" aria-label="Profilo e aspetto">
-        <h2 class="settings-group-title">Profilo e Aspetto</h2>
-
-        <div class="setting-field">
-          <label class="field-label" for="setting-username">Nome visualizzato in Home</label>
-          <div class="inline-field">
-            <input type="text" id="setting-username" class="input" placeholder="Il tuo nome (es. Emanuele)" maxlength="32" />
-            <button type="button" class="btn btn--primary btn--sm" id="btn-save-username">Salva</button>
-          </div>
-          <p class="field-hint">Appare nel saluto dinamico (Buongiorno / Buonasera) in cima alla Home.</p>
+      <!-- Appearance & UI Selector (First & Most Prominent Card!) -->
+      <section class="card settings-group settings-group--featured" aria-label="Aspetto e stile interfaccia">
+        <div class="settings-featured-head">
+          <h2 class="settings-group-title" style="margin:0;">Aspetto &amp; Stile UI</h2>
+          <span class="badge badge--emerald">Smart / Complete</span>
         </div>
 
-        <div class="setting-field ui-selector-block">
-          <span class="field-label">Stile interfaccia (UI)</span>
+        <div class="ui-selector-block" style="margin-top: 12px; padding-top: 0; border-top: none;">
+          <span class="field-label">Scegli il layout della Home</span>
           <div class="ui-selector-grid" role="radiogroup" aria-label="Scegli stile interfaccia">
             <button type="button" class="ui-option ui-option--active" data-ui-choice="smart" aria-pressed="true">
               <div class="ui-preview ui-preview--smart" aria-hidden="true">
@@ -468,7 +491,10 @@
                 <span class="pv-ring"></span>
                 <div class="pv-row"><span class="pv-box"></span><span class="pv-box"></span></div>
               </div>
-              <strong>Smart</strong>
+              <div class="ui-option-head">
+                <strong>Smart</strong>
+                <span class="ui-active-pill">Attiva</span>
+              </div>
               <span>Minimal con grafico a ruota</span>
             </button>
 
@@ -483,16 +509,19 @@
                   <span class="pv-line pv-line--muted"></span>
                 </div>
               </div>
-              <strong>Complete</strong>
+              <div class="ui-option-head">
+                <strong>Complete</strong>
+                <span class="ui-active-pill">Attiva</span>
+              </div>
               <span>Stile banca completo</span>
             </button>
           </div>
         </div>
 
-        <div class="setting-row">
+        <div class="setting-row" style="margin-top: 14px;">
           <div class="setting-info">
-            <strong>Dark Mode</strong>
-            <span>Tema scuro rilassante per gli occhi</span>
+            <strong>Dark Mode (Nero OLED)</strong>
+            <span>Tema nero puro ad alto contrasto</span>
           </div>
           <label class="switch" aria-label="Attiva Dark Mode">
             <input type="checkbox" id="toggle-dark-mode" />
@@ -509,6 +538,20 @@
             <input type="checkbox" id="toggle-privacy-setting" />
             <span class="slider"></span>
           </label>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section class="card settings-group" aria-label="Profilo utente">
+        <h2 class="settings-group-title">Profilo</h2>
+
+        <div class="setting-field" style="margin-bottom: 0;">
+          <label class="field-label" for="setting-username">Nome visualizzato in Home</label>
+          <div class="inline-field">
+            <input type="text" id="setting-username" class="input" placeholder="Il tuo nome (es. Emanuele)" maxlength="32" />
+            <button type="button" class="btn btn--primary btn--sm" id="btn-save-username">Salva</button>
+          </div>
+          <p class="field-hint">Appare nel saluto dinamico (Buongiorno / Buonasera) in cima alla Home.</p>
         </div>
       </section>
 
