@@ -21,6 +21,7 @@ import {
 let state = loadState();
 let activeView = 'home';
 let activeSlice = null; // null | 'card' | 'cash'
+let completeTab = 'total'; // 'total' | 'card' | 'cash' | 'goals'
 let txFilter = 'all';   // 'all' | 'card' | 'cash'
 let txModalType = 'income';
 let txModalMethod = 'card';
@@ -35,6 +36,7 @@ let toastTimer = null;
 // ==================== INIT ====================
 function init() {
   applyTheme(state.settings.theme);
+  applyUiMode(state.settings.uiMode);
   bindNavigation();
   bindHomeEvents();
   bindScannerEvents();
@@ -50,14 +52,40 @@ if (document.readyState === 'loading') {
   init();
 }
 
-// ==================== THEME & TOAST ====================
+// ==================== THEME, UI MODE & TOAST ====================
+function updateThemeColorMeta() {
+  const meta = document.getElementById('theme-color-meta');
+  if (!meta) return;
+  const isDark = state.settings.theme === 'dark';
+  const isComplete = state.settings.uiMode === 'complete' && activeView === 'home';
+  if (isComplete) {
+    meta.setAttribute('content', isDark ? '#052315' : '#0A5C36');
+  } else {
+    meta.setAttribute('content', isDark ? '#000000' : '#FAFAFA');
+  }
+}
+
 function applyTheme(theme) {
   const safeTheme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', safeTheme);
-  const meta = document.getElementById('theme-color-meta');
-  if (meta) meta.setAttribute('content', safeTheme === 'dark' ? '#000000' : '#FAFAFA');
+  updateThemeColorMeta();
   const darkToggle = document.getElementById('toggle-dark-mode');
   if (darkToggle) darkToggle.checked = safeTheme === 'dark';
+}
+
+function applyUiMode(uiMode) {
+  const safeMode = uiMode === 'complete' ? 'complete' : 'smart';
+  document.documentElement.setAttribute('data-ui', safeMode);
+  updateThemeColorMeta();
+  document.querySelectorAll('[data-ui-choice]').forEach((btn) => {
+    const isSelected = btn.dataset.uiChoice === safeMode;
+    btn.classList.toggle('ui-option--active', isSelected);
+    btn.setAttribute('aria-pressed', String(isSelected));
+  });
+  const txTitle = document.getElementById('transactions-section-title');
+  if (txTitle) {
+    txTitle.textContent = safeMode === 'complete' ? 'Ultime operazioni' : 'Movimenti recenti';
+  }
 }
 
 function showToast(message) {
@@ -100,6 +128,7 @@ function switchView(viewName) {
   if (viewName === 'more') syncSettingsInputs();
   if (viewName === 'home') renderHome();
   if (viewName === 'scanner') renderScanHistory();
+  updateThemeColorMeta();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -115,13 +144,29 @@ function renderHome() {
   const { username, currency, hideBalances, monthlySavingsGoal } = state.settings;
 
   // Dynamic greeting + date
-  document.getElementById('home-greeting').textContent = getGreeting(username);
-  document.getElementById('home-date').textContent = formatItalianDate(new Date());
-  document.getElementById('avatar-initial').textContent = ((username || 'U').trim()[0] || 'U').toUpperCase();
+  const greetingText = getGreeting(username);
+  const dateText = formatItalianDate(new Date());
+  const initialChar = ((username || 'U').trim()[0] || 'U').toUpperCase();
 
-  // Privacy eye icons
+  document.getElementById('home-greeting').textContent = greetingText;
+  document.getElementById('home-date').textContent = dateText;
+  document.getElementById('avatar-initial').textContent = initialChar;
+
+  // Sync Complete UI hero header & balance
+  const completeGreetEl = document.getElementById('complete-greeting');
+  if (completeGreetEl) completeGreetEl.textContent = greetingText;
+  const completeDateEl = document.getElementById('complete-date');
+  if (completeDateEl) completeDateEl.textContent = dateText;
+  const completeAvatarEl = document.getElementById('complete-avatar-initial');
+  if (completeAvatarEl) completeAvatarEl.textContent = initialChar;
+
+  // Privacy eye icons (Smart + Complete)
   document.querySelector('.icon-eye-open')?.classList.toggle('hidden', hideBalances);
   document.querySelector('.icon-eye-closed')?.classList.toggle('hidden', !hideBalances);
+  document.querySelector('.icon-eye-open-c')?.classList.toggle('hidden', hideBalances);
+  document.querySelector('.icon-eye-closed-c')?.classList.toggle('hidden', !hideBalances);
+
+  renderCompleteHero();
 
   // Donut Chart
   updateDonutChart({
@@ -163,6 +208,53 @@ function renderHome() {
 
   renderGoals();
   renderTransactions();
+}
+
+function renderCompleteHero() {
+  const amountEl = document.getElementById('complete-balance-amount');
+  const captionEl = document.getElementById('complete-balance-caption');
+  if (!amountEl || !captionEl) return;
+
+  const { currency, hideBalances } = state.settings;
+  const card = Math.max(0, Number(state.balances.card) || 0);
+  const cash = Math.max(0, Number(state.balances.cash) || 0);
+  const total = card + cash;
+  const goalsSaved = state.goals.reduce((sum, g) => sum + Math.max(0, Number(g.current) || 0), 0);
+
+  let displayVal = total;
+  let caption = 'Saldo disponibile · Carte + Contanti';
+  if (completeTab === 'card') {
+    displayVal = card;
+    const pct = total > 0 ? Math.round((card / total) * 1000) / 10 : 0;
+    caption = `Disponibile su Carte · ${pct.toLocaleString('it-IT')}% del totale`;
+  } else if (completeTab === 'cash') {
+    displayVal = cash;
+    const pct = total > 0 ? Math.round((cash / total) * 1000) / 10 : 0;
+    caption = `Disponibile in Contanti · ${pct.toLocaleString('it-IT')}% del totale`;
+  } else if (completeTab === 'goals') {
+    displayVal = goalsSaved;
+    caption = `Accantonato in ${state.goals.length} ${state.goals.length === 1 ? 'obiettivo' : 'obiettivi'}`;
+  }
+
+  amountEl.textContent = formatMoney(displayVal, currency, hideBalances);
+  captionEl.textContent = caption;
+
+  // Split bar
+  const cardPct = total > 0 ? (card / total) * 100 : 50;
+  const cashPct = total > 0 ? 100 - cardPct : 50;
+  const barCard = document.getElementById('complete-bar-card');
+  const barCash = document.getElementById('complete-bar-cash');
+  if (barCard) barCard.style.width = `${total > 0 ? cardPct : 0}%`;
+  if (barCash) barCash.style.width = `${total > 0 ? cashPct : 0}%`;
+
+  const legCard = document.getElementById('complete-legend-card');
+  const legCash = document.getElementById('complete-legend-cash');
+  if (legCard) legCard.textContent = formatMoney(card, currency, hideBalances);
+  if (legCash) legCash.textContent = formatMoney(cash, currency, hideBalances);
+
+  document.querySelectorAll('[data-complete-tab]').forEach((btn) => {
+    btn.classList.toggle('complete-pill--active', btn.dataset.completeTab === completeTab);
+  });
 }
 
 function renderGoals() {
@@ -274,12 +366,36 @@ function deleteTransaction(txId) {
 }
 
 function bindHomeEvents() {
-  // Privacy toggle
-  document.getElementById('btn-toggle-privacy')?.addEventListener('click', () => {
+  // Privacy toggle (Smart + Complete)
+  const togglePrivacy = () => {
     state.settings.hideBalances = !state.settings.hideBalances;
     saveState(state);
     renderHome();
     syncSettingsInputs();
+  };
+  document.getElementById('btn-toggle-privacy')?.addEventListener('click', togglePrivacy);
+  document.getElementById('btn-complete-privacy')?.addEventListener('click', togglePrivacy);
+
+  // Complete UI topbar & hero actions
+  document.getElementById('btn-complete-scanner')?.addEventListener('click', () => switchView('scanner'));
+  document.getElementById('btn-complete-settings')?.addEventListener('click', () => switchView('more'));
+  document.getElementById('btn-complete-income')?.addEventListener('click', () => openTransactionModal('income'));
+  document.getElementById('btn-complete-expense')?.addEventListener('click', () => openTransactionModal('expense'));
+  document.getElementById('btn-complete-balances')?.addEventListener('click', openBalancesModal);
+  document.getElementById('btn-complete-goal')?.addEventListener('click', () => openGoalModal());
+
+  document.querySelectorAll('[data-complete-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      completeTab = btn.dataset.completeTab;
+      renderCompleteHero();
+      if (completeTab === 'card' || completeTab === 'cash') {
+        txFilter = completeTab;
+      } else {
+        txFilter = 'all';
+      }
+      document.querySelectorAll('.filter-pills .pill').forEach((p) => p.classList.toggle('pill--active', p.dataset.filter === txFilter));
+      renderTransactions();
+    });
   });
 
   // Avatar -> Altro
@@ -888,6 +1004,18 @@ function bindSettingsEvents() {
     showToast(e.target.checked ? 'Dark Mode attivata' : 'Modalità chiara attivata');
   });
 
+  // UI Mode selector (Smart / Complete)
+  document.querySelectorAll('[data-ui-choice]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextMode = btn.dataset.uiChoice === 'complete' ? 'complete' : 'smart';
+      state.settings.uiMode = nextMode;
+      applyUiMode(nextMode);
+      saveState(state);
+      renderHome();
+      showToast(nextMode === 'complete' ? 'Interfaccia Complete attivata' : 'Interfaccia Smart attivata');
+    });
+  });
+
   // Privacy toggle
   document.getElementById('toggle-privacy-setting')?.addEventListener('change', (e) => {
     state.settings.hideBalances = e.target.checked;
@@ -943,6 +1071,7 @@ function bindSettingsEvents() {
         };
         saveState(state);
         applyTheme(state.settings.theme);
+        applyUiMode(state.settings.uiMode);
         renderAll();
         showToast('Backup importato con successo!');
       } catch {
@@ -957,9 +1086,11 @@ function bindSettingsEvents() {
   document.getElementById('btn-load-demo')?.addEventListener('click', () => {
     const currentTheme = state.settings.theme;
     const currentName = state.settings.username;
+    const currentUi = state.settings.uiMode;
     state = createDemoState();
     state.settings.theme = currentTheme;
     state.settings.username = currentName;
+    state.settings.uiMode = currentUi;
     saveState(state);
     renderAll();
     showToast('Dati di esempio caricati');

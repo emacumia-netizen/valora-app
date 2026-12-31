@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it" data-theme="light">
+<html lang="it" data-theme="light" data-ui="smart">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -30,23 +30,31 @@
 
   <link rel="stylesheet" href="./css/styles.css" />
 
-  <!-- Apply saved theme before first paint to prevent flash -->
+  <!-- Apply saved theme & UI mode before first paint to prevent flash -->
   <script>
     (function () {
       try {
         var raw = localStorage.getItem('valora_state_v1');
         var theme = 'light';
+        var uiMode = 'smart';
         if (raw) {
           var parsed = JSON.parse(raw);
           if (parsed && parsed.settings && parsed.settings.theme) {
             theme = parsed.settings.theme;
           }
+          if (parsed && parsed.settings && (parsed.settings.uiMode === 'complete' || parsed.settings.uiMode === 'smart')) {
+            uiMode = parsed.settings.uiMode;
+          }
         } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
           theme = 'dark';
         }
         document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-ui', uiMode);
         var meta = document.getElementById('theme-color-meta');
-        if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#FAFAFA');
+        if (meta) {
+          if (uiMode === 'complete') meta.setAttribute('content', theme === 'dark' ? '#052315' : '#0A5C36');
+          else meta.setAttribute('content', theme === 'dark' ? '#000000' : '#FAFAFA');
+        }
       } catch (e) {}
     })();
   </script>
@@ -55,29 +63,126 @@
   <div class="app-shell">
     <!-- ==================== VIEW: HOME ==================== -->
     <main id="view-home" class="view view--active" aria-label="Home">
-      <header class="top-header">
-        <div class="greeting-block">
-          <p class="date-label" id="home-date"></p>
-          <h1 class="greeting-title" id="home-greeting">Buonasera, Utente</h1>
+      <!-- ===== SMART UI HEADER & HERO ===== -->
+      <div class="ui-smart-only">
+        <header class="top-header">
+          <div class="greeting-block">
+            <p class="date-label" id="home-date"></p>
+            <h1 class="greeting-title" id="home-greeting">Buonasera, Utente</h1>
+          </div>
+          <div class="header-actions">
+            <button class="icon-btn" id="btn-toggle-privacy" type="button" aria-label="Nascondi o mostra saldi" title="Nascondi / mostra importi">
+              <svg class="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="icon-eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                <line x1="2" y1="2" x2="22" y2="22"/>
+              </svg>
+            </button>
+            <button class="avatar-btn" id="btn-avatar-settings" type="button" aria-label="Profilo e impostazioni" title="Modifica nome e impostazioni">
+              <span id="avatar-initial">U</span>
+            </button>
+          </div>
+        </header>
+      </div>
+
+      <!-- ===== COMPLETE UI BANKING HERO ===== -->
+      <section class="ui-complete-only complete-hero" aria-label="Area personale Valora">
+        <div class="complete-topbar">
+          <div class="complete-brand">
+            <img src="./icons/icon.svg" alt="" width="24" height="24" class="complete-brand-icon" />
+            <span>VALORA</span>
+          </div>
+          <div class="complete-topbar-actions">
+            <button class="complete-top-btn" id="btn-complete-scanner" type="button" aria-label="Apri scanner" title="Scanner oggetti">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <button class="complete-top-btn" id="btn-complete-settings" type="button" aria-label="Impostazioni" title="Profilo e impostazioni">
+              <span id="complete-avatar-initial">U</span>
+            </button>
+          </div>
         </div>
-        <div class="header-actions">
-          <button class="icon-btn" id="btn-toggle-privacy" type="button" aria-label="Nascondi o mostra saldi" title="Nascondi / mostra importi">
-            <svg class="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+        <div class="complete-greeting-wrap">
+          <h1 class="complete-greeting" id="complete-greeting">Buonasera, Utente</h1>
+          <p class="complete-sub" id="complete-date">Personalizza la tua area</p>
+        </div>
+
+        <!-- Account Category Pills -->
+        <div class="complete-pills" role="tablist" aria-label="Vista saldo">
+          <button class="complete-pill complete-pill--active" data-complete-tab="total" type="button">Il mio conto</button>
+          <button class="complete-pill" data-complete-tab="card" type="button">Carte</button>
+          <button class="complete-pill" data-complete-tab="cash" type="button">Contanti</button>
+          <button class="complete-pill" data-complete-tab="goals" type="button">Risparmi</button>
+        </div>
+
+        <!-- Big Hero Balance Display -->
+        <div class="complete-balance-row">
+          <div class="complete-balance-main">
+            <div class="complete-amount money-value" id="complete-balance-amount">0,00 €</div>
+            <div class="complete-balance-caption" id="complete-balance-caption">Saldo disponibile</div>
+          </div>
+          <button class="complete-eye-btn" id="btn-complete-privacy" type="button" aria-label="Nascondi o mostra saldo">
+            <svg class="icon-eye-open-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
               <circle cx="12" cy="12" r="3"/>
             </svg>
-            <svg class="icon-eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="icon-eye-closed-c hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
               <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
               <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
               <line x1="2" y1="2" x2="22" y2="22"/>
             </svg>
           </button>
-          <button class="avatar-btn" id="btn-avatar-settings" type="button" aria-label="Profilo e impostazioni" title="Modifica nome e impostazioni">
-            <span id="avatar-initial">U</span>
+        </div>
+
+        <!-- Mini Split Bar (Carte vs Contanti) -->
+        <div class="complete-split-bar-wrap">
+          <div class="complete-split-bar">
+            <div class="complete-split-bar-card" id="complete-bar-card" style="width: 50%"></div>
+            <div class="complete-split-bar-cash" id="complete-bar-cash" style="width: 50%"></div>
+          </div>
+          <div class="complete-split-legend">
+            <span><i class="dot dot--card"></i> Carte <strong id="complete-legend-card" class="money-value">0 €</strong></span>
+            <span><i class="dot dot--cash"></i> Contanti <strong id="complete-legend-cash" class="money-value">0 €</strong></span>
+          </div>
+        </div>
+
+        <!-- Circular Quick Actions -->
+        <div class="complete-actions">
+          <button class="complete-action-btn" id="btn-complete-income" type="button">
+            <span class="complete-action-circle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+            <span>Entrata</span>
+          </button>
+          <button class="complete-action-btn" id="btn-complete-expense" type="button">
+            <span class="complete-action-circle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+            <span>Spesa</span>
+          </button>
+          <button class="complete-action-btn" id="btn-complete-balances" type="button">
+            <span class="complete-action-circle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </span>
+            <span>Saldi</span>
+          </button>
+          <button class="complete-action-btn" id="btn-complete-goal" type="button">
+            <span class="complete-action-circle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+            </span>
+            <span>Risparmia</span>
           </button>
         </div>
-      </header>
+      </section>
+
+      <!-- Shared Home Content Wrapper (reordered cleanly via CSS flex order in Complete mode!) -->
+      <div class="home-sections">
 
       <!-- Hero Balance Donut Card -->
       <section class="card balance-card" aria-label="Riepilogo patrimonio">
@@ -171,7 +276,7 @@
       </section>
 
       <!-- Savings Goals -->
-      <section class="section-block" aria-label="Obiettivi di risparmio">
+      <section class="section-block section-goals" aria-label="Obiettivi di risparmio">
         <div class="section-header">
           <h2 class="section-title">Obiettivi di risparmio</h2>
           <button class="text-btn" id="btn-open-new-goal" type="button">+ Nuovo</button>
@@ -180,9 +285,9 @@
       </section>
 
       <!-- Recent Transactions -->
-      <section class="section-block" aria-label="Movimenti recenti">
+      <section class="section-block section-transactions" aria-label="Movimenti recenti">
         <div class="section-header">
-          <h2 class="section-title">Movimenti recenti</h2>
+          <h2 class="section-title" id="transactions-section-title">Movimenti recenti</h2>
           <div class="filter-pills" role="tablist" aria-label="Filtra movimenti">
             <button class="pill pill--active" data-filter="all" type="button">Tutti</button>
             <button class="pill" data-filter="card" type="button">Carte</button>
@@ -191,6 +296,7 @@
         </div>
         <div id="transactions-list" class="transactions-list card"></div>
       </section>
+      </div>
     </main>
 
     <!-- ==================== VIEW: SCANNER ==================== -->
@@ -351,6 +457,36 @@
             <button type="button" class="btn btn--primary btn--sm" id="btn-save-username">Salva</button>
           </div>
           <p class="field-hint">Appare nel saluto dinamico (Buongiorno / Buonasera) in cima alla Home.</p>
+        </div>
+
+        <div class="setting-field ui-selector-block">
+          <span class="field-label">Stile interfaccia (UI)</span>
+          <div class="ui-selector-grid" role="radiogroup" aria-label="Scegli stile interfaccia">
+            <button type="button" class="ui-option ui-option--active" data-ui-choice="smart" aria-pressed="true">
+              <div class="ui-preview ui-preview--smart" aria-hidden="true">
+                <span class="pv-line pv-line--sm"></span>
+                <span class="pv-ring"></span>
+                <div class="pv-row"><span class="pv-box"></span><span class="pv-box"></span></div>
+              </div>
+              <strong>Smart</strong>
+              <span>Minimal con grafico a ruota</span>
+            </button>
+
+            <button type="button" class="ui-option" data-ui-choice="complete" aria-pressed="false">
+              <div class="ui-preview ui-preview--complete" aria-hidden="true">
+                <div class="pv-hero">
+                  <span class="pv-hero-num"></span>
+                  <div class="pv-dots"><span></span><span></span><span></span></div>
+                </div>
+                <div class="pv-sheet">
+                  <span class="pv-line"></span>
+                  <span class="pv-line pv-line--muted"></span>
+                </div>
+              </div>
+              <strong>Complete</strong>
+              <span>Stile banca completo</span>
+            </button>
+          </div>
         </div>
 
         <div class="setting-row">

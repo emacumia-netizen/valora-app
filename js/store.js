@@ -16,6 +16,7 @@ export function createDemoState() {
     settings: {
       username: 'Utente',
       theme: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+      uiMode: 'smart',
       currency: 'EUR',
       monthlySavingsGoal: 300,
       hideBalances: false

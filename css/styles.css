@@ -1524,3 +1524,470 @@ select.input {
   color: #000000;
   border-color: transparent;
 }
+
+/* ============================================================
+   UI MODE SWITCHING: SMART vs COMPLETE (Banking Style)
+   ============================================================ */
+
+[data-ui="smart"] .ui-complete-only {
+  display: none !important;
+}
+
+[data-ui="complete"] .ui-smart-only {
+  display: none !important;
+}
+
+.home-sections {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Complete Hero (Banking-inspired emerald top section) */
+.complete-hero {
+  margin: 0 -16px 0;
+  padding: 16px 18px 40px;
+  background: linear-gradient(165deg, #0D6B3E 0%, #074728 100%);
+  color: #FFFFFF;
+  position: relative;
+}
+
+[data-theme="dark"] .complete-hero {
+  background: linear-gradient(175deg, #0A3E24 0%, #052214 70%, #02110A 100%);
+}
+
+@media (min-width: 600px) {
+  .complete-hero {
+    margin: 0 -20px 0;
+    padding: 20px 22px 42px;
+    border-radius: 22px 22px 0 0;
+  }
+}
+
+.complete-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.complete-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #FFFFFF;
+}
+
+.complete-brand-icon {
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.complete-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.complete-top-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.10);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.complete-top-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.complete-top-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.complete-greeting-wrap {
+  margin-bottom: 14px;
+}
+
+.complete-greeting {
+  margin: 0;
+  font-size: 1.52rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+
+.complete-sub {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.76);
+  text-transform: capitalize;
+}
+
+/* Horizontal Account Pills */
+.complete-pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -2px 18px;
+  padding: 2px;
+}
+
+.complete-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.complete-pill {
+  flex-shrink: 0;
+  height: 33px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.complete-pill:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.complete-pill--active {
+  background: #FFFFFF;
+  color: #074728;
+  border-color: #FFFFFF;
+  font-weight: 700;
+}
+
+/* Big Hero Balance */
+.complete-balance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.complete-amount {
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #FFFFFF;
+  line-height: 1.1;
+}
+
+.complete-balance-caption {
+  margin-top: 4px;
+  font-size: 0.77rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.complete-eye-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.complete-eye-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.complete-eye-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* Thin Carte / Contanti split bar inside Complete Hero */
+.complete-split-bar-wrap {
+  margin-bottom: 20px;
+}
+
+.complete-split-bar {
+  display: flex;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  gap: 2px;
+  margin-bottom: 7px;
+}
+
+.complete-split-bar-card {
+  background: #4ADE80;
+  border-radius: var(--radius-full);
+  transition: width 0.5s ease;
+}
+
+.complete-split-bar-cash {
+  background: #FBBF24;
+  border-radius: var(--radius-full);
+  transition: width 0.5s ease;
+}
+
+.complete-split-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.73rem;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.complete-split-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.complete-split-legend strong {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* Circular Banking Quick Actions */
+.complete-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.complete-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.complete-action-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition), background var(--transition);
+}
+
+.complete-action-btn:hover .complete-action-circle {
+  background: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+.complete-action-circle svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* Overlapping Sheet & Reordering in Complete UI */
+[data-ui="complete"] .home-sections {
+  background: var(--bg-page);
+  border-radius: 24px 24px 0 0;
+  margin: -22px -16px 0;
+  padding: 20px 16px 4px;
+  position: relative;
+  z-index: 2;
+}
+
+@media (min-width: 600px) {
+  [data-ui="complete"] .home-sections {
+    margin: -22px -20px 0;
+    padding: 22px 20px 4px;
+  }
+}
+
+[data-ui="complete"] .section-transactions { order: 1; }
+[data-ui="complete"] .balance-card { order: 2; }
+[data-ui="complete"] .savings-summary-card { order: 3; }
+[data-ui="complete"] .section-goals { order: 4; }
+
+[data-ui="complete"] .balance-card .quick-actions {
+  display: none;
+}
+
+[data-ui="complete"] .nav-btn--active {
+  color: var(--color-card);
+  background: var(--color-card-soft);
+}
+
+/* ==================== UI SELECTOR IN ALTRO ==================== */
+.ui-selector-block {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ui-selector-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.ui-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface-subtle);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.ui-option:hover {
+  border-color: var(--border-strong);
+}
+
+.ui-option--active {
+  border-color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.ui-option strong {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 8px;
+}
+
+.ui-option span {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+/* Mini Wireframe Previews */
+.ui-preview {
+  width: 100%;
+  height: 76px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ui-preview--smart {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+}
+
+.pv-ring {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3.5px solid var(--color-card);
+  border-top-color: var(--color-cash);
+}
+
+.pv-row {
+  display: flex;
+  gap: 5px;
+  width: 82%;
+}
+
+.pv-box {
+  flex: 1;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.pv-line {
+  display: block;
+  height: 5px;
+  width: 66%;
+  border-radius: 99px;
+  background: var(--text-secondary);
+  opacity: 0.35;
+}
+
+.pv-line--sm {
+  width: 46%;
+}
+
+.pv-line--muted {
+  width: 48%;
+  opacity: 0.2;
+}
+
+.ui-preview--complete .pv-hero {
+  height: 44px;
+  background: linear-gradient(160deg, #0D6B3E, #074728);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pv-hero-num {
+  display: block;
+  width: 55%;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.pv-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.pv-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.ui-preview--complete .pv-sheet {
+  flex: 1;
+  background: var(--bg-surface);
+  border-radius: 8px 8px 0 0;
+  margin-top: -5px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
