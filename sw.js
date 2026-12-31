@@ -1,4 +1,4 @@
-const CACHE_NAME = 'valora-cache-v2';
+const CACHE_NAME = 'valora-cache-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -33,28 +33,16 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
-  const url = new URL(request.url);
-  // Network-first for external APIs (Overpass, Nominatim, TFJS CDN)
-  if (url.origin !== self.location.origin) {
-    event.respondWith(
-      fetch(request).catch(() => caches.match(request))
-    );
-    return;
-  }
-
-  // Stale-while-revalidate for local app shell
+  // Network-first with offline cache fallback so deploys update immediately
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const fetchPromise = fetch(request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(request)
+      .then((response) => {
+        if (response && response.status === 200 && new URL(request.url).origin === self.location.origin) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request))
   );
 });

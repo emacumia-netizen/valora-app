@@ -33,7 +33,7 @@ let deferredInstallPrompt = null;
 let toastTimer = null;
 
 // ==================== INIT ====================
-document.addEventListener('DOMContentLoaded', () => {
+function init() {
   applyTheme(state.settings.theme);
   bindNavigation();
   bindHomeEvents();
@@ -42,7 +42,13 @@ document.addEventListener('DOMContentLoaded', () => {
   bindModalEvents();
   setupPWA();
   renderAll();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
 
 // ==================== THEME & TOAST ====================
 function applyTheme(theme) {

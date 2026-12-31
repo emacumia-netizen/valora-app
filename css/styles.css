@@ -147,16 +147,10 @@ a {
 /* Views */
 .view {
   display: none;
-  animation: fadeIn 0.2s ease;
 }
 
 .view--active {
   display: block;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Top Header */
@@ -1517,7 +1511,12 @@ select.input {
   z-index: 120;
   max-width: calc(100% - 32px);
   text-align: center;
-  animation: fadeIn 0.18s ease;
+  animation: toastIn 0.18s ease;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 
 [data-theme="dark"] .toast {
